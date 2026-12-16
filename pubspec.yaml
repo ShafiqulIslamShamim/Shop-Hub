@@ -1,0 +1,44 @@
+name: shop_hub
+description: A Firebase (free tier) marketplace app with User and Admin roles.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^2.0.0
+
+  # Firebase (Spark / free plan)
+  firebase_core: ^5.3.0
+  firebase_auth: ^7.2.0
+  cloud_firestore: ^7.3.0
+
+  # State management
+  flutter_riverpod: ^3.5.0
+
+  # Maps & location (no paid API key required)
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
+  geolocator: ^14.2.0
+
+  # Helpers
+  intl: ^0.20.3
+  cached_network_image: ^4.1.2
+  firebase_crashlytics: ^6.2.0
+  firebase_analytics: ^13.2.0
+
+  # Google Sign-In (federated Firebase Auth provider)
+  google_sign_in: ^7.2.0
+  google_sign_in_web: ^1.1.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "177347939949",
+    "project_id": "shop-hub-85874",
+    "storage_bucket": "shop-hub-85874.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:177347939949:android:53551706789e31b6843964",
+        "android_client_info": {
+          "package_name": "com.shamim.shop_hub"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "177347939949-qla6nnhp1sar4ro8c1cclev2uukiu81p.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.shamim.shop_hub",
+            "certificate_hash": "93d2499f3e3bc23e748d7345ab01c28140e5ad71"
+          }
+        },
+        {
+          "client_id": "177347939949-ed9nhdn578bb7g2k1rqibv2v7h3u6kr6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBttWQs1RVyV6LBn4Vkwbn2IwrDq6miXtk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "177347939949-ed9nhdn578bb7g2k1rqibv2v7h3u6kr6.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "177347939949-3u3nssqv8cv8436ublc9mj1ns8krk805.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.shamim.shopHub"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

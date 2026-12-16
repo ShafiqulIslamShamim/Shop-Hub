@@ -1,0 +1,73 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // ---------- users ----------
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      // New accounts are always created with the "user" role.
+      allow create: if isOwner(uid)
+                    && request.resource.data.role == 'user'
+                    && request.resource.data.uid == uid;
+
+      // A user may edit their own profile but cannot escalate their role.
+      allow update: if isAdmin() || (
+                      isOwner(uid)
+                      && request.resource.data.role == resource.data.role
+                      && request.resource.data.uid == resource.data.uid
+                    );
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- products ----------
+    match /products/{productId} {
+      // Catalog is public so guests can browse before signing in.
+      allow read: if true;
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ---------- orders ----------
+    match /orders/{orderId} {
+      // Users see only their own orders; admins see all.
+      allow read: if (isSignedIn() && resource.data.userId == request.auth.uid) || isAdmin();
+
+      // Users may place an order for themselves only, always in the initial states.
+      allow create: if isSignedIn()
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.paymentStatus == 'Pending'
+                    && request.resource.data.orderStatus == 'Processing';
+
+      // Only admins can change payment / order status.
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // ---------- app settings (e.g. payment instructions) ----------
+    match /settings/{docId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}

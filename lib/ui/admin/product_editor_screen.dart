@@ -70,14 +70,21 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
       .where((part) => part.isNotEmpty)
       .toList();
 
+  /// Image URLs are entered one per line and may legally contain commas.
+  List<String> _splitLines(String value) => value
+      .split(RegExp(r'\r?\n'))
+      .map((part) => part.trim())
+      .where((part) => part.isNotEmpty)
+      .toList();
+
   void _updatePreview(String value) {
-    final urls = _split(value);
+    final urls = _splitLines(value);
     setState(() => _previewUrl = urls.isEmpty ? '' : urls.first);
   }
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final urls = _split(_imagesController.text);
+    final urls = _splitLines(_imagesController.text);
     if (urls.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Add at least one image URL')),
@@ -154,8 +161,14 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Paste direct image URLs below (one per line).',
-              style: Theme.of(context).textTheme.bodySmall,
+              Validators.isImgBbViewerUrl(_previewUrl)
+                  ? 'ImgBB page links (ibb.co/...) are webpages, not images. Copy the Direct link (https://i.ibb.co/...) instead.'
+                  : 'Paste direct image URLs below (one per line). For ImgBB, use the Direct link (i.ibb.co/...).',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Validators.isImgBbViewerUrl(_previewUrl)
+                    ? Theme.of(context).colorScheme.error
+                    : null,
+              ),
             ),
             const SizedBox(height: 20),
             TextFormField(
@@ -216,12 +229,12 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
               onChanged: _updatePreview,
               decoration: const InputDecoration(
                 labelText: 'Image URLs (one per line)',
-                hintText: 'https://example.com/photo1.jpg',
+                hintText: 'https://i.ibb.co/.../photo.jpg',
                 alignLabelWithHint: true,
                 prefixIcon: Icon(Icons.image_outlined),
               ),
               validator: (value) {
-                final urls = _split(value ?? '');
+                final urls = _splitLines(value ?? '');
                 if (urls.isEmpty) return 'At least one image URL is required';
                 for (final url in urls) {
                   final error = Validators.url(url);

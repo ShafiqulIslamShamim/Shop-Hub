@@ -1,5 +1,5 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:shop_hub/ui/widgets/product_image.dart';
 
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key, this.message});
@@ -153,21 +153,39 @@ class ProductImage extends StatelessWidget {
   final double? height;
 
   /// Google Drive share links are HTML pages, not images. Turn the common
-  /// `/file/d/<id>/view` form into a direct image URL when possible.
+  /// `/file/d/<id>/view` or `?id=<id>` forms into a direct thumbnail URL.
   static String normalizeUrl(String raw) {
     final value = raw.trim();
     if (value.isEmpty) return '';
     final uri = Uri.tryParse(value);
-    if (uri != null && uri.host == 'drive.google.com') {
+    if (uri != null &&
+        (uri.host == 'drive.google.com' ||
+            uri.host == 'www.drive.google.com')) {
       final match =
           RegExp(r'/file/d/([^/]+)').firstMatch(value) ??
           RegExp(r'[?&]id=([^&]+)').firstMatch(value);
       final id = match?.group(1);
       if (id != null) {
-        return 'https://drive.google.com/uc?export=view&id=$id';
+        return 'https://drive.google.com/thumbnail?id=$id&sz=w1000';
       }
     }
     return value;
+  }
+
+  Widget _box(
+    BuildContext context,
+    double w,
+    double h,
+    Widget child,
+  ) {
+    return SizedBox(
+      width: w,
+      height: h,
+      child: Container(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        child: child,
+      ),
+    );
   }
 
   @override
@@ -180,46 +198,40 @@ class ProductImage extends StatelessWidget {
     final h = height ?? double.infinity;
 
     if (imageUrl.isEmpty) {
-      return SizedBox(
-        width: w,
-        height: h,
-        child: Container(
-          color: scheme.surfaceContainerHighest,
-          child: Icon(
-            Icons.image_not_supported_outlined,
-            color: scheme.onSurfaceVariant,
-          ),
+      return _box(
+        context,
+        w,
+        h,
+        Icon(
+          Icons.image_not_supported_outlined,
+          color: scheme.onSurfaceVariant,
         ),
       );
     }
 
-    return CachedNetworkImage(
+    return buildNetworkProductImage(
       imageUrl: imageUrl,
       fit: fit,
       width: w,
       height: h,
-      placeholder: (_, __) => SizedBox(
-        width: w,
-        height: h,
-        child: Container(
-          color: scheme.surfaceContainerHighest,
-          child: Center(
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: scheme.primary,
-            ),
+      placeholder: (ctx) => _box(
+        ctx,
+        w,
+        h,
+        Center(
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: scheme.primary,
           ),
         ),
       ),
-      errorWidget: (_, __, ___) => SizedBox(
-        width: w,
-        height: h,
-        child: Container(
-          color: scheme.surfaceContainerHighest,
-          child: Icon(
-            Icons.broken_image_outlined,
-            color: scheme.onSurfaceVariant,
-          ),
+      errorWidget: (ctx) => _box(
+        ctx,
+        w,
+        h,
+        Icon(
+          Icons.broken_image_outlined,
+          color: scheme.onSurfaceVariant,
         ),
       ),
     );

@@ -31,13 +31,27 @@ class Validators {
     return null;
   }
 
+  /// Returns true when [value] points to an ImgBB viewer webpage (`ibb.co/...`)
+  /// rather than a direct image file (`i.ibb.co/...`).
+  static bool isImgBbViewerUrl(String value) {
+    final uri = Uri.tryParse(value.trim());
+    if (uri == null) return false;
+    final host = uri.host.toLowerCase();
+    return host == 'ibb.co' || host == 'www.ibb.co';
+  }
+
   static String? url(String? value) {
     if (value == null || value.trim().isEmpty) return 'Image URL is required';
-    final uri = Uri.tryParse(value.trim());
+    final trimmed = value.trim();
+    final uri = Uri.tryParse(trimmed);
     if (uri == null ||
+        uri.host.isEmpty ||
         !uri.hasAbsolutePath ||
         !(uri.scheme == 'http' || uri.scheme == 'https')) {
       return 'Enter a valid http/https URL';
+    }
+    if (isImgBbViewerUrl(trimmed)) {
+      return 'Use the ImgBB Direct link (i.ibb.co/...), not the page link';
     }
     return null;
   }
